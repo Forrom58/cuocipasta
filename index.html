@@ -67,7 +67,7 @@ section>.fondo{margin-top:auto;padding-top:10px}
 #listaElenco .voce2 .nm{flex:1}
 #listaElenco .ch{width:auto;min-width:72px;min-height:44px;margin:0;padding:4px 8px;background:#4A3F3A;border:none;border-radius:8px;text-align:center;line-height:1.1;font-size:16px}
 #listaElenco .ch small{display:block;font-size:12px;color:#D9A090;font-weight:500}
-#bLeggi{background:#36302D;border:none;display:flex;align-items:center;justify-content:center}
+#bLeggi,#bLuce{background:#36302D;border:none;display:flex;align-items:center;justify-content:center}
 #bModPasta{background:#36302D;border:none;display:flex;align-items:center;justify-content:center}
 #listaElenco button.voce{background:#36302D;border:none;display:flex;align-items:center}
 #listaElenco .min{margin-left:auto;padding-left:10px;color:#D9A090;font-weight:500;white-space:nowrap;flex:none}
@@ -88,10 +88,10 @@ section>.fondo{margin-top:auto;padding-top:10px}
 <button id="bannerTimer" class="primario" hidden></button>
 
 <section id="home">
-  <h1 class="titolo"><svg class="logo" viewBox="100 100 312 272" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"><path d="M222 228 L186 128 M246 228 L226 116 M270 228 L262 122"/><path d="M124 228 H388"/><path d="M146 228 V318 a42 42 0 0 0 42 42 H324 a42 42 0 0 0 42-42 V228"/><path d="M146 258 H112 M366 258 H400"/><path d="M330 176 c-16-18 16-30 0-52 M364 186 c-14-16 14-26 0-44" stroke-width="16"/></svg>CuociPasta<span id="versione" aria-hidden="true">v41</span></h1>
+  <h1 class="titolo"><svg class="logo" viewBox="100 100 312 272" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"><path d="M222 228 L186 128 M246 228 L226 116 M270 228 L262 122"/><path d="M124 228 H388"/><path d="M146 228 V318 a42 42 0 0 0 42 42 H324 a42 42 0 0 0 42-42 V228"/><path d="M146 258 H112 M366 258 H400"/><path d="M330 176 c-16-18 16-30 0-52 M364 186 c-14-16 14-26 0-44" stroke-width="16"/></svg>CuociPasta<span id="versione" aria-hidden="true">v42</span></h1>
   <div class="pad">
     <button id="bParla" class="pad-mic" aria-label="Parla: marca e pasta"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
-    <button id="bScan" class="pad-r pad-sx" aria-label="Inquadra il codice a barre"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5h3M17 5h3v2M20 17v2h-3M7 19H4v-2"/><path d="M7.5 9v6M10 9v6M12.5 9v6M14 9v6M16.5 9v6"/></svg>Inquadra</button>
+    <button id="bScan" class="pad-r pad-sx" aria-label="Inquadra il pacco"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5h3M17 5h3v2M20 17v2h-3M7 19H4v-2"/><path d="M7.5 9v6M10 9v6M12.5 9v6M14 9v6M16.5 9v6"/></svg>Inquadra il pacco</button>
     <button id="bTimerLibero" class="pad-r pad-dx" aria-label="Timer libero"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7"/><path d="M12 13.5V10M10 3h4M18 7l1.5-1.5"/></svg>Timer</button>
   </div>
   <button id="bAggiungi"><span class="piu" aria-hidden="true">+</span>Aggiungi una pasta</button>
@@ -136,7 +136,7 @@ section>.fondo{margin-top:auto;padding-top:10px}
   <h2>Inquadra la confezione</h2>
   <video id="video" playsinline muted></video>
   <button id="bLeggi"><span class="cer" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h6a2 2 0 0 1 2 2v11a2 2 0 0 0-2-2H4zM20 6h-6a2 2 0 0 0-2 2v11a2 2 0 0 1 2-2h6z"/></svg></span>Leggi la confezione</button>
-  <button id="bLuce" hidden>💡 Accendi luce</button>
+  <button id="bLuce" hidden></button>
   <div class="riga"><button class="indietro"><span class="cer" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span>Annulla</button><button class="home"><span class="cer" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v9h12v-9"/></svg></span>Home</button></div>
 </section>
 
@@ -631,7 +631,7 @@ async function avviaScan(){
     const v=$('video');v.srcObject=scanStream;await v.play();scanAttivo=true;
     const tr=scanStream.getVideoTracks()[0];
     const cap=tr.getCapabilities?tr.getCapabilities():{};
-    $('bLuce').hidden=!cap.torch;$('bLuce').textContent='💡 Accendi luce';
+    $('bLuce').hidden=!cap.torch;scriviLuce();
     parla(det?'Inquadra il codice a barre, oppure la scritta con marca e tipo e premi Leggi la confezione.':'Inquadra la scritta con marca e tipo e premi Leggi la confezione.');
     const giro=async()=>{
       if(!scanAttivo||!det)return;
@@ -707,9 +707,12 @@ async function leggiConfezione(){
   }finally{ocrInCorso=false;$('bLeggi').classList.remove('spento');}
 }
 $('bLeggi').onclick=leggiConfezione;
+function scriviLuce(){
+  $('bLuce').innerHTML='<span class="cer" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span>'+(luce?'Spegni la luce':'Accendi la luce');
+}
 $('bLuce').onclick=async()=>{
   try{const tr=scanStream&&scanStream.getVideoTracks()[0];if(!tr)return;luce=!luce;
-    await tr.applyConstraints({advanced:[{torch:luce}]});$('bLuce').textContent=luce?'💡 Spegni luce':'💡 Accendi luce';}catch(e){}
+    await tr.applyConstraints({advanced:[{torch:luce}]});scriviLuce();}catch(e){}
 };
 async function trovatoCodice(code){
   const p=paste.find(x=>(x.ean||[]).includes(code));
