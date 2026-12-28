@@ -40,11 +40,12 @@ button.spento{opacity:.35;border-style:dashed}
 .pad .ic{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .pad-mic{position:absolute;left:50%;top:21px;transform:translateX(-50%);width:105px;height:105px;min-height:0;border-radius:50%;
   display:flex;align-items:center;justify-content:center;z-index:2;background:#5E2618;color:var(--crema);border:2px solid #D9A090;
-  box-shadow:0 0 0 6px #000,0 0 18px 8px rgba(217,160,144,.25)}
+  box-shadow:0 0 0 10px #000,0 0 18px 8px rgba(217,160,144,.25)}
 .pad-mic .ic{width:45px;height:45px}
 .pad-r{position:absolute;bottom:0;width:calc(50% - 5px);height:90px;border-radius:17px;border:none;background:#36302D;color:#D9A090;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 0 0;box-sizing:border-box;font-size:17px;line-height:1.1;text-align:center}
-.pad-r .ic{width:26px;height:26px;margin-bottom:5px}
+  display:flex;flex-direction:row;align-items:center;justify-content:center;gap:10px;padding:0 8px;box-sizing:border-box;font-size:17px;line-height:1.15;text-align:left}
+.pad-r .cerg{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;background:#5E2618;border:2px solid #D9A090;box-sizing:border-box;flex:none}
+.pad-r .ic{width:26px;height:26px;color:var(--crema)}
 .pad-sx{left:0}.pad-dx{right:0}
 .pad button:focus-visible{outline:3px solid var(--crema);outline-offset:3px}
 .pad-mic:active{background:#74301F}.pad-r:active{background:#423B37}
@@ -88,11 +89,11 @@ section>.fondo{margin-top:auto;padding-top:10px}
 <button id="bannerTimer" class="primario" hidden></button>
 
 <section id="home">
-  <h1 class="titolo"><svg class="logo" viewBox="100 100 312 272" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"><path d="M222 228 L186 128 M246 228 L226 116 M270 228 L262 122"/><path d="M124 228 H388"/><path d="M146 228 V318 a42 42 0 0 0 42 42 H324 a42 42 0 0 0 42-42 V228"/><path d="M146 258 H112 M366 258 H400"/><path d="M330 176 c-16-18 16-30 0-52 M364 186 c-14-16 14-26 0-44" stroke-width="16"/></svg>CuociPasta<span id="versione" aria-hidden="true">v43</span></h1>
+  <h1 class="titolo"><svg class="logo" viewBox="100 100 312 272" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"><path d="M222 228 L186 128 M246 228 L226 116 M270 228 L262 122"/><path d="M124 228 H388"/><path d="M146 228 V318 a42 42 0 0 0 42 42 H324 a42 42 0 0 0 42-42 V228"/><path d="M146 258 H112 M366 258 H400"/><path d="M330 176 c-16-18 16-30 0-52 M364 186 c-14-16 14-26 0-44" stroke-width="16"/></svg>CuociPasta<span id="versione" aria-hidden="true">v44</span></h1>
   <div class="pad">
     <button id="bParla" class="pad-mic" aria-label="Parla: marca e pasta"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
-    <button id="bScan" class="pad-r pad-sx" aria-label="Inquadra il pacco"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5h3M17 5h3v2M20 17v2h-3M7 19H4v-2"/><path d="M7.5 9v6M10 9v6M12.5 9v6M14 9v6M16.5 9v6"/></svg>Inquadra il pacco</button>
-    <button id="bTimerLibero" class="pad-r pad-dx" aria-label="Timer libero"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7"/><path d="M12 13.5V10M10 3h4M18 7l1.5-1.5"/></svg>Timer</button>
+    <button id="bScan" class="pad-r pad-sx" aria-label="Inquadra il pacco"><span class="cerg"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5h3M17 5h3v2M20 17v2h-3M7 19H4v-2"/><path d="M7.5 9v6M10 9v6M12.5 9v6M14 9v6M16.5 9v6"/></svg></span><span>Inquadra<br>il pacco</span></button>
+    <button id="bTimerLibero" class="pad-r pad-dx" aria-label="Timer libero"><span class="cerg"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7"/><path d="M12 13.5V10M10 3h4M18 7l1.5-1.5"/></svg></span><span>Timer</span></button>
   </div>
   <button id="bAggiungi"><span class="piu" aria-hidden="true">+</span>Aggiungi una pasta</button>
   <h2 id="titoloMarche">Marche</h2>
@@ -267,7 +268,11 @@ function scegliVoce(){const v=speechSynthesis.getVoices();voceIt=v.find(x=>(x.la
 if('speechSynthesis' in window){scegliVoce();speechSynthesis.onvoiceschanged=scegliVoce;}
 function avviso(t){$('avviso').textContent=t;}
 function perVoce(t){return t.replace(/\b(n\.|n°|nr\.?|n)\s*(\d+)/gi,'numero $2');}
-function parla(t){avviso(t);if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(perVoce(t));u.lang='it-IT';if(voceIt)u.voice=voceIt;u.rate=0.95;speechSynthesis.speak(u);}
+function parla(t,poi){avviso(t);
+  if(!('speechSynthesis' in window)){if(poi)poi();return;}
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(perVoce(t));u.lang='it-IT';if(voceIt)u.voice=voceIt;u.rate=0.95;
+  if(poi){let fatto=false;const via=()=>{if(!fatto){fatto=true;poi();}};u.onend=via;u.onerror=via;setTimeout(via,5000);}
+  speechSynthesis.speak(u);}
 function vibra(p){try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}}
 function minuti(n){return n===1?'1 minuto':n+' minuti';}
 
@@ -459,7 +464,9 @@ async function ascolta(){
     parla((n==='NotAllowedError'?ERRORI_VOCE['not-allowed']:n==='NotReadableError'?ERRORI_VOCE['audio-capture']:'Non riesco ad aprire il microfono.')+' Codice errore: '+n+'.');
     return;
   }
-  await new Promise(r=>setTimeout(r,300));
+  ascoltando=true;
+  await new Promise(ok=>parla('Dimmi marca e pasta.',ok));   // l'ascolto parte quando la voce ha finito
+  await new Promise(r=>setTimeout(r,250));
   const r=new SR();r.lang='it-IT';r.continuous=false;r.interimResults=false;r.maxAlternatives=3;
   let gestito=false;ascoltando=true;
   r.onstart=()=>{avviso('🎤 Ti ascolto… di\' marca e tipo di pasta, oppure "timer 8 minuti".');vibra(80);};
