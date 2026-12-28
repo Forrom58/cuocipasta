@@ -67,6 +67,7 @@ section>.fondo{margin-top:auto;padding-top:10px}
 #listaElenco .voce2 .nm{flex:1}
 #listaElenco .ch{width:auto;min-width:72px;min-height:44px;margin:0;padding:4px 8px;background:#4A3F3A;border:none;border-radius:8px;text-align:center;line-height:1.1;font-size:16px}
 #listaElenco .ch small{display:block;font-size:12px;color:#D9A090;font-weight:500}
+#bLeggi{background:#36302D;border:none;display:flex;align-items:center;justify-content:center}
 #bModPasta{background:#36302D;border:none;display:flex;align-items:center;justify-content:center}
 #listaElenco button.voce{background:#36302D;border:none;display:flex;align-items:center}
 #listaElenco .min{margin-left:auto;padding-left:10px;color:#D9A090;font-weight:500;white-space:nowrap;flex:none}
@@ -87,7 +88,7 @@ section>.fondo{margin-top:auto;padding-top:10px}
 <button id="bannerTimer" class="primario" hidden></button>
 
 <section id="home">
-  <h1 class="titolo"><svg class="logo" viewBox="100 100 312 272" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"><path d="M222 228 L186 128 M246 228 L226 116 M270 228 L262 122"/><path d="M124 228 H388"/><path d="M146 228 V318 a42 42 0 0 0 42 42 H324 a42 42 0 0 0 42-42 V228"/><path d="M146 258 H112 M366 258 H400"/><path d="M330 176 c-16-18 16-30 0-52 M364 186 c-14-16 14-26 0-44" stroke-width="16"/></svg>CuociPasta<span id="versione" aria-hidden="true">v40</span></h1>
+  <h1 class="titolo"><svg class="logo" viewBox="100 100 312 272" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"><path d="M222 228 L186 128 M246 228 L226 116 M270 228 L262 122"/><path d="M124 228 H388"/><path d="M146 228 V318 a42 42 0 0 0 42 42 H324 a42 42 0 0 0 42-42 V228"/><path d="M146 258 H112 M366 258 H400"/><path d="M330 176 c-16-18 16-30 0-52 M364 186 c-14-16 14-26 0-44" stroke-width="16"/></svg>CuociPasta<span id="versione" aria-hidden="true">v41</span></h1>
   <div class="pad">
     <button id="bParla" class="pad-mic" aria-label="Parla: marca e pasta"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
     <button id="bScan" class="pad-r pad-sx" aria-label="Inquadra il codice a barre"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5h3M17 5h3v2M20 17v2h-3M7 19H4v-2"/><path d="M7.5 9v6M10 9v6M12.5 9v6M14 9v6M16.5 9v6"/></svg>Inquadra</button>
@@ -132,8 +133,9 @@ section>.fondo{margin-top:auto;padding-top:10px}
 </section>
 
 <section id="scan" hidden>
-  <h2>Inquadra il codice a barre</h2>
+  <h2>Inquadra la confezione</h2>
   <video id="video" playsinline muted></video>
+  <button id="bLeggi"><span class="cer" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h6a2 2 0 0 1 2 2v11a2 2 0 0 0-2-2H4zM20 6h-6a2 2 0 0 0-2 2v11a2 2 0 0 1 2-2h6z"/></svg></span>Leggi la confezione</button>
   <button id="bLuce" hidden>💡 Accendi luce</button>
   <div class="riga"><button class="indietro"><span class="cer" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span>Annulla</button><button class="home"><span class="cer" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v9h12v-9"/></svg></span>Home</button></div>
 </section>
@@ -615,14 +617,14 @@ function fermaScan(){
 }
 async function avviaScan(){
   sbloccaAudio();
-  if(!('BarcodeDetector' in window)){parla('Questo browser non sa leggere i codici a barre. Usa Chrome.');return;}
-  let det;
+  let det=null;   // se il telefono non legge i codici a barre resta la lettura della confezione
   try{
-    const ok=await BarcodeDetector.getSupportedFormats();
-    const f=['ean_13','ean_8','upc_a','upc_e'].filter(x=>ok.includes(x));
-    if(!f.length)throw 0;
-    det=new BarcodeDetector({formats:f});
-  }catch(e){parla('Questo telefono non sa leggere i codici a barre.');return;}
+    if('BarcodeDetector' in window){
+      const ok=await BarcodeDetector.getSupportedFormats();
+      const f=['ean_13','ean_8','upc_a','upc_e'].filter(x=>ok.includes(x));
+      if(f.length)det=new BarcodeDetector({formats:f});
+    }
+  }catch(e){det=null;}
   mostra('scan');
   try{
     scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false});
@@ -630,9 +632,9 @@ async function avviaScan(){
     const tr=scanStream.getVideoTracks()[0];
     const cap=tr.getCapabilities?tr.getCapabilities():{};
     $('bLuce').hidden=!cap.torch;$('bLuce').textContent='💡 Accendi luce';
-    parla('Inquadra il codice a barre. Avvicina e allontana piano la confezione.');
+    parla(det?'Inquadra il codice a barre, oppure la scritta con marca e tipo e premi Leggi la confezione.':'Inquadra la scritta con marca e tipo e premi Leggi la confezione.');
     const giro=async()=>{
-      if(!scanAttivo)return;
+      if(!scanAttivo||!det)return;
       try{const c=await det.detect(v);if(c.length&&c[0].rawValue){const code=c[0].rawValue;fermaScan();beepCorto();vibra(150);trovatoCodice(code);return;}}catch(e){}
       setTimeout(giro,200);
     };
@@ -640,6 +642,71 @@ async function avviaScan(){
   }catch(e){fermaScan();parla('Non riesco ad aprire la fotocamera. Controlla i permessi.');}
 }
 $('bScan').onclick=avviaScan;
+
+/* ---------- lettura della confezione (Tesseract, come in Ipovisore) ---------- */
+let ocr=null,ocrInCorso=false;
+function caricaTesseract(){
+  return new Promise((ok,no)=>{
+    if(window.Tesseract)return ok();
+    const sc=document.createElement('script');
+    sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+    sc.onload=()=>ok();sc.onerror=()=>no(new Error('rete'));document.head.appendChild(sc);
+  });
+}
+function distanza(a,b){   // quante lettere diverse (per gli errori di lettura)
+  if(Math.abs(a.length-b.length)>1)return 9;
+  const d=Array.from({length:a.length+1},(_,i)=>[i]);
+  for(let j=1;j<=b.length;j++)d[0][j]=j;
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)
+    d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  return d[a.length][b.length];
+}
+// Confronta il testo letto con le paste memorizzate. Il numero del formato (n.34) vale molto.
+function cercaDaTesto(raw){
+  const basso=raw.toLowerCase();
+  const numeri=new Set([...basso.matchAll(/\bn\s*[°º.:]?\s*(\d{1,3})\b/g)].map(m=>m[1]));
+  const parole=norm(raw).filter(w=>!/^\d+$/.test(w)&&w.length>=3);
+  const trova=w=>parole.some(x=>x===w||(w.length>=5&&distanza(x,w)<=1));
+  let max=0,ris=[];
+  paste.forEach(p=>{
+    const marca=norm(p.marca),nome=norm(p.nome);
+    let s=0,tipo=false;
+    nome.forEach(w=>{
+      if(/^\d+$/.test(w)){if(numeri.has(w)){s+=4;tipo=true;}}
+      else if(w.length>=3&&trova(w)){s+=2;tipo=true;}
+    });
+    if(!tipo)return;                       // serve almeno il tipo di pasta o il suo numero
+    marca.forEach(w=>{if(w.length>=3&&trova(w))s+=1;});
+    if(s>max){max=s;ris=[p];}else if(s===max)ris.push(p);
+  });
+  return ris;
+}
+async function leggiConfezione(){
+  if(ocrInCorso||!scanAttivo)return;
+  const v=$('video');if(!v.videoWidth){parla('La fotocamera non è pronta. Riprova.');return;}
+  ocrInCorso=true;$('bLeggi').classList.add('spento');
+  parla(ocr?'Tieni ferma la confezione, leggo.':'Tieni ferma la confezione. La prima volta ci vuole un po\' di più.');
+  try{
+    const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;
+    const g=c.getContext('2d');g.filter='grayscale(1) contrast(1.4)';g.drawImage(v,0,0);
+    await caricaTesseract();
+    if(!ocr)ocr=await Tesseract.createWorker('ita');
+    const {data}=await ocr.recognize(c);
+    if(!scanAttivo)return;                  // nel frattempo letto il codice a barre o uscito
+    const ris=cercaDaTesto(data.text||'');
+    if(ris.length===1){fermaScan();beepCorto();vibra(150);history.replaceState({s:'home',d:profondita},'');apriPasta(ris[0].id);return;}
+    if(ris.length>1){
+      fermaScan();history.replaceState({s:'home',d:profondita},'');
+      $('titoloElenco').textContent='Ho trovato '+ris.length+' paste';mostraElenco(ris,true);
+      parla('Ho trovato '+ris.length+' paste: '+ris.map(p=>p.nome+' '+p.marca).join(', ')+'. Scegli.');
+      return;
+    }
+    parla('Non ho riconosciuto la pasta. Avvicina la scritta con marca e tipo, e riprova.');
+  }catch(e){
+    parla(e&&e.message==='rete'?'Per leggere la confezione la prima volta serve internet.':'Non riesco a leggere la confezione. Riprova.');
+  }finally{ocrInCorso=false;$('bLeggi').classList.remove('spento');}
+}
+$('bLeggi').onclick=leggiConfezione;
 $('bLuce').onclick=async()=>{
   try{const tr=scanStream&&scanStream.getVideoTracks()[0];if(!tr)return;luce=!luce;
     await tr.applyConstraints({advanced:[{torch:luce}]});$('bLuce').textContent=luce?'💡 Spegni luce':'💡 Accendi luce';}catch(e){}
